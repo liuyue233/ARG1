@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System_Root - Cloud Archive</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: #111;
+            border: 1px solid #333;
+            padding: 40px;
+            border-radius: 4px;
+            width: 400px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .logo {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #000;
+            border: 1px solid #444;
+            color: #0f0;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2a2a2a;
+            border: 1px solid #555;
+            color: #fff;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background-color: #444;
+        }
+
+        .error-msg {
+            color: #ff4d4f;
+            font-size: 13px;
+            margin-top: 15px;
+            text-align: center;
+            min-height: 15px;
+        }
+
+        #file-system {
+            display: none;
+            width: 600px;
+            background-color: #111;
+            border: 1px solid #333;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .path-header {
+            color: #fff;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .file-item {
+            padding: 15px 10px;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .file-item:hover {
+            background-color: #1a1a1a;
+        }
+
+        .file-name {
+            color: #61afef;
+            font-size: 15px;
+        }
+
+        .file-size {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .creepy-file .file-name {
+            color: #ff4d4f;
+            font-weight: bold;
+        }
+
+        .creepy-file .file-size {
+            color: #ff4d4f;
+        }
+
+        #final-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            color: #ff4d4f;
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            line-height: 1.5;
+            letter-spacing: 5px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="login-box">
+        <div class="logo">SECURE_CLOUD_ARCHIVE</div>
+        <div class="input-group">
+            <input type="text" id="access-key" placeholder="Enter Key..." autocomplete="off">
+        </div>
+        <button id="auth-btn">AUTHENTICATE</button>
+        <div class="error-msg" id="error-msg"></div>
+    </div>
+
+    <div id="file-system">
+        <h3 class="path-header">/root/L_backup_data/physical_dumps/</h3>
+        <ul class="file-list">
+            <li class="file-item">
+                <span class="file-name">cactus_pot_entity.bin</span>
+                <span class="file-size">450 MB</span>
+            </li>
+            <li class="file-item">
+                <span class="file-name">audio_transcript_0417.log</span>
+                <span class="file-size">12 KB</span>
+            </li>
+            <li class="file-item creepy-file" id="target-file">
+                <span class="file-name">Target_阳光学院24级软工4班_陈旭源_2024300438.log</span>
+                <span class="file-size">999 GB</span>
+            </li>
+        </ul>
+    </div>
+
+    <div id="final-warning">
+        实体位置已锁定。<br>上传正在进行中。<br>请留在原地。
+    </div>
+
+    <script>
+        const authBtn = document.getElementById('auth-btn');
+        const accessKey = document.getElementById('access-key');
+        const errorMsg = document.getElementById('error-msg');
+        const loginBox = document.getElementById('login-box');
+        const fileSystem = document.getElementById('file-system');
+        const targetFile = document.getElementById('target-file');
+        const finalWarning = document.getElementById('final-warning');
+
+        function verify() {
+            const key = accessKey.value.trim().toLowerCase();
+            if (key === 'delete') {
+                loginBox.style.display = 'none';
+                fileSystem.style.display = 'block';
+            } else {
+                errorMsg.textContent = 'ERR_AUTH_FAILED: Invalid Entity Key.';
+                setTimeout(() => { errorMsg.textContent = ''; }, 1500);
+            }
+        }
+
+        authBtn.addEventListener('click', verify);
+        accessKey.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') verify();
+        });
+
+        targetFile.addEventListener('click', () => {
+            fileSystem.style.display = 'none';
+            finalWarning.style.display = 'flex';
+            try { document.documentElement.requestFullscreen(); } catch (e) { }
+        });
+    </script>
+</body>
+
+</html>

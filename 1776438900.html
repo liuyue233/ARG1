@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOCAL_OVERRIDE_TERMINAL</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        body::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        #terminal {
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .line {
+            margin: 5px 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .system {
+            color: #88f;
+        }
+
+        .error {
+            color: #f00;
+            text-shadow: 0 0 5px #f00;
+        }
+
+        .input-line {
+            display: flex;
+            margin-top: 10px;
+        }
+
+        .prompt {
+            margin-right: 10px;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1em;
+            outline: none;
+            width: 80%;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 1.2em;
+            background-color: #0f0;
+            animation: blink 1s step-end infinite;
+            vertical-align: bottom;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="terminal">
+        <div id="output"></div>
+        <div class="input-line" id="inputContainer" style="display: none;">
+            <span class="prompt">C:\SYSTEM\RECOVERY></span>
+            <input type="text" id="cmdInput" autocomplete="off" autofocus>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const inputContainer = document.getElementById('inputContainer');
+        const cmdInput = document.getElementById('cmdInput');
+
+        const bootSequence = [
+            "Initializing internal system...",
+            "Loading memory sectors... [OK]",
+            "Mounting physical environment protocol... [FAILED]",
+            "<span class='error'>CRITICAL ERROR: Reality Anchor lost.</span>",
+            "Attempting to restore from backup...",
+            "Backup corrupted. Unidentified entities detected in local storage.",
+            "...",
+            "<span class='system'>SECURITY PROTOCOL ENGAGED.</span>",
+            "To unlock terminal, please verify the missing object from Sector 1."
+        ];
+
+        let lineIndex = 0;
+
+        function printLine() {
+            if (lineIndex < bootSequence.length) {
+                const div = document.createElement('div');
+                div.className = 'line';
+                div.innerHTML = bootSequence[lineIndex];
+                output.appendChild(div);
+                lineIndex++;
+                setTimeout(printLine, Math.random() * 500 + 300);
+            } else {
+                inputContainer.style.display = 'flex';
+                cmdInput.focus();
+            }
+        }
+
+        setTimeout(printLine, 1000);
+
+        cmdInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const answer = cmdInput.value.trim();
+                const div = document.createElement('div');
+                div.className = 'line';
+                div.innerHTML = `<span class="prompt">C:\\SYSTEM\\RECOVERY></span> ${answer}`;
+                output.appendChild(div);
+
+                cmdInput.value = '';
+
+                if (answer === '仙人掌' || answer === '仙人掌球' || answer === '断了一根刺的仙人掌球') {
+                    setTimeout(() => {
+                        const successDiv = document.createElement('div');
+                        successDiv.className = 'line';
+                        successDiv.innerHTML = `<br><span class='system'>ACCESS GRANTED.</span><br>Audio Transcript 04-17 loaded:<br><br><i>"它不在屏幕里...那个爬虫，它把我的仙人掌变成了代码...我刚才按了 Delete 键，仙人掌...仙人掌碎了...门外有键盘的敲击声，有人在重写我的房间..."</i><br><br><span class='error'>CONNECTION TERMINATED.</span><br><br><span class='system'>Redirecting to internet archive... /BV1yM4y1W7aE.html</span>`;
+                        output.appendChild(div);
+                        output.appendChild(successDiv);
+                        inputContainer.style.display = 'none';
+                    }, 800);
+                } else {
+                    setTimeout(() => {
+                        const errorDiv = document.createElement('div');
+                        errorDiv.className = 'line error';
+                        errorDiv.innerHTML = "INCORRECT ENTITY. THEY ARE GETTING CLOSER.";
+                        output.appendChild(errorDiv);
+                    }, 400);
+                }
+            }
+        });
+
+        document.addEventListener('click', () => {
+            if (inputContainer.style.display !== 'none') cmdInput.focus();
+        });
+    </script>
+</body>
+
+</html>

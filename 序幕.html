@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug记录：抓取数据异常 - L的开发日记</title>
+
+    <link rel="help" href="https://base64.us/" title="String_Decoder_Endpoint">
+    <link rel="alternate" href="https://tool.lu/timestamp/" title="Time_Synchronization_Node">
+
+    <style>
+        body {
+            font-family: 'Courier New', Courier, 'Cascadia Code', monospace;
+            background-color: #121212;
+            color: #d4d4d4;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            line-height: 1.8;
+            letter-spacing: 0.02em;
+        }
+
+        .header {
+            border-bottom: 1px dashed #444;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            color: #56b6c2;
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(86, 182, 194, 0.4);
+        }
+
+        .header p {
+            color: #888;
+            font-size: 1.1em;
+            margin: 5px 0 0 0;
+        }
+
+        .post {
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .post h2 {
+            color: #e06c75;
+            font-size: 1.8em;
+            margin-top: 0;
+        }
+
+        .post .date {
+            color: #61afef;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            display: inline-block;
+            border-bottom: 1px solid rgba(97, 175, 239, 0.3);
+        }
+
+        .code-block {
+            background-color: #1e1e1e;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.95em;
+            border: 1px solid #444;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .code-block pre {
+            margin: 0;
+        }
+
+        .keyword {
+            color: #c678dd;
+        }
+
+        .function {
+            color: #61afef;
+        }
+
+        .string {
+            color: #98c379;
+        }
+
+        .operator {
+            color: #56b6c2;
+        }
+
+        .comment {
+            color: #7f848e;
+            font-style: italic;
+        }
+
+        
+        footer {
+            margin-top: 60px;
+            text-align: center;
+            border-top: 1px dashed #444;
+            padding-top: 20px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .fake-timestamp {
+            color: #444;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>L的开发日记</h1>
+        <p>「只是一些无聊的代码片段和修不完的 Bug」</p>
+    </div>
+
+    <div class="post">
+        <h2>Bug记录：抓取数据异常</h2>
+        <p class="date">发布于：三天前 23:15</p>
+
+        <p>今天真是见鬼了，写了一个很简单的网络爬虫去抓取公开的天气 API，但是返回的 JSON 数据里总是混进去一些奇怪的字段。</p>
+        <p>检查了好几遍逻辑，都没有问题。但是抓回来的乱码解析出来，竟然是一些物品清单。比如刚才那次，抓到了一个“断了一根刺的仙人掌球”。</p>
+        <p>有点可笑，因为我的电脑显示器旁边，正好就摆着这么一个仙人掌。估计是最近加班太多，精神衰弱产生幻觉了。代码先贴在这里，明天起来再调吧。</p>
+
+        <div class="code-block">
+            <pre><code>
+<span class="keyword">const</span> axios <span class="operator">=</span> <span class="function">require</span>(<span class="string">'axios'</span>);
+
+<span class="keyword">async function</span> <span class="function">fetchData</span>() {
+    <span class="keyword">try</span> {
+        <span class="keyword">const</span> response <span class="operator">=</span> <span class="keyword">await</span> axios.<span class="operator">get</span>(<span class="string">'http://api.weather-public.mock/data'</span>);
+        console.<span class="function">log</span>(<span class="string">"Data received:"</span>, response.data);
+        <span class="comment">// FIXME: 为什么它在打印本地物理实体的对象引用？？？</span>
+    } <span class="keyword">catch</span> (error) {
+        console.<span class="function">error</span>(<span class="string">"Fetch failed:"</span>, error);
+    }
+}
+<span class="function">fetchData</span>();
+</code></pre>
+        </div>
+
+        <p>太累了，先睡了。希望明天醒来这个该死的 Bug 自己好了。</p>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 L's Dev Log. <span class="fake-timestamp">1776438900</span></p>
+    </footer>
+
+    <script>
+        // 核心运行环境正常
+        // WARNING: 下方内存区块遭到不明程序覆盖，请勿随意反编译
+        var _0x4e2a = ["\x50\x61\x67\x65\x20\x6C\x6F\x61\x64\x65\x64\x20\x73\x75\x63\x63\x65\x73\x73\x66\x75\x6C\x6C\x79\x2E", "\x6C\x6F\x67", "\x49\x6E\x69\x74\x69\x61\x6C\x69\x7A\x69\x6E\x67\x20\x74\x72\x61\x63\x6B\x69\x6E\x67\x20\x6D\x6F\x64\x75\x6C\x65\x2E\x2E\x2E", "\x57\x41\x52\x4E\x3A\x20\x49\x6E\x76\x61\x6C\x69\x64\x20\x64\x61\x74\x61\x20\x66\x6F\x72\x6D\x61\x74\x20\x64\x65\x74\x65\x63\x74\x65\x64\x20\x69\x6E\x20\x70\x68\x79\x73\x69\x63\x61\x6C\x20\x65\x6E\x76\x69\x72\x6F\x6E\x6D\x65\x6E\x74\x2E", "\x77\x61\x72\x6E", "\x35\x4C\x75\x57\x35\x4C\x75\x73\x35\x5A\x79\x6F\x35\x70\x57\x79\x36\x5A\x65\x6F\x34\x34\x43\x43\x35\x35\x79\x4C\x35\x35\x79\x4C\x36\x61\x47\x31\x36\x49\x53\x61\x34\x34\x43\x43\x36\x4C\x2B\x5A\x35\x70\x69\x76\x35\x4C\x69\x41\x35\x4C\x69\x71\x49\x48\x56\x75\x61\x58\x67\x67\x35\x70\x65\x32\x36\x5A\x65\x30\x34\x34\x43\x43\x35\x70\x65\x32\x36\x5A\x65\x30\x35\x6F\x69\x7A\x35\x70\x69\x76\x35\x4C\x69\x71\x36\x4C\x43\x4F\x36\x4B\x69\x41\x34\x34\x43\x43", "\x44\x45\x42\x55\x47\x5F\x44\x41\x54\x41\x5F\x44\x55\x4D\x50\x3A\x20", "\x65\x72\x72\x6F\x72", "\x53\x79\x73\x74\x65\x6D\x20\x48\x69\x6E\x74\x3A\x20\x54\x68\x65\x20\x64\x75\x6D\x70\x20\x73\x65\x65\x6D\x73\x20\x74\x6F\x20\x62\x65\x20\x42\x61\x73\x65\x36\x34\x20\x65\x6E\x63\x6F\x64\x65\x64\x2E", "\x73\x65\x74\x49\x74\x65\x6D", "\x72\x65\x63\x6F\x76\x65\x72\x79\x5F\x74\x6F\x6F\x6C\x73", "\x42\x61\x73\x65\x36\x34\x3A\x20\x68\x74\x74\x70\x73\x3A\x2F\x2F\x62\x61\x73\x65\x36\x34\x2E\x75\x73\x2F\x20\x7C\x20\x54\x69\x6D\x65\x3A\x20\x68\x74\x74\x70\x73\x3A\x2F\x2F\x74\x6F\x6F\x6C\x2E\x6C\x75\x2F\x74\x69\x6D\x65\x73\x74\x61\x6D\x70\x2F"]; window['\x6F\x6E\x6C\x6F\x61\x64'] = function () { console[_0x4e2a[1]](_0x4e2a[0]); console[_0x4e2a[1]](_0x4e2a[2]); localStorage[_0x4e2a[9]](_0x4e2a[10], _0x4e2a[11]); setTimeout(() => { console[_0x4e2a[4]](_0x4e2a[3]); const _0x1234 = _0x4e2a[5]; console[_0x4e2a[7]](_0x4e2a[6], _0x1234); console[_0x4e2a[1]](_0x4e2a[8]) }, 1500) };
+    </script>
+</body>
+
+</html>
